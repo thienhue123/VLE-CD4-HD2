@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Trò chơi Bài 12 — Tạo biểu mẫu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #e7f3ef;
+        --bg-dot: #cfe6de;
+        --card: #ffffff;
+        --ink: #12312c;
+        --ink-soft: #47645d;
+        --line: #12312c;
+        --coral: #ff5d3b;
+        --amber: #f2a007;
+        --teal: #159a6c;
+        --sky: #2f7fc4;
+        --red: #d93a2b;
+        --green: #12805c;
+        --green-bg: #dff5ea;
+        --red-bg: #fde7e2;
+        --chip: #fdf3d8;
+        --code-bg: #10312c;
+        --code-ink: #d9f5e9;
+        --shadow: 6px 6px 0 rgba(18, 49, 44, 0.9);
+        --shadow-sm: 3px 3px 0 rgba(18, 49, 44, 0.9);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1e21;
+          --bg-dot: #123036;
+          --card: #14303a;
+          --ink: #eaf6f1;
+          --ink-soft: #a9c6bd;
+          --line: #eaf6f1;
+          --chip: #2b2110;
+          --green-bg: #123c2c;
+          --red-bg: #452019;
+          --code-bg: #08181d;
+          --code-ink: #c9f2df;
+          --shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+          --shadow-sm: 3px 3px 0 rgba(0, 0, 0, 0.55);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        background-image: radial-gradient(var(--bg-dot) 1.6px, transparent 1.6px);
+        background-size: 22px 22px;
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      /* ---------- Hero ---------- */
+      .hero { text-align: center; padding: 14px 4px 6px; }
+      .kicker {
+        display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em;
+        text-transform: uppercase; background: var(--chip); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 999px; padding: 5px 14px;
+      }
+      .hero h1 {
+        margin: 14px 0 6px; font-size: clamp(1.9rem, 6vw, 3rem); font-weight: 900;
+        line-height: 1.12; letter-spacing: -0.01em;
+      }
+      .hero h1 .hl { color: var(--coral); }
+      .hero p { margin: 0 auto; max-width: 560px; color: var(--ink-soft); font-size: 1rem; }
+
+      /* ---------- Cards & screens ---------- */
+      .card {
+        background: var(--card); border: 2.5px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); padding: 22px; margin-top: 22px;
+      }
+      .screen { display: none; }
+      .screen.active { display: block; animation: pop 0.28s ease both; }
+      @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+      /* ---------- Start screen ---------- */
+      .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 20px; }
+      .rule {
+        border: 2px solid var(--line); border-radius: 12px; padding: 12px 10px; text-align: center;
+        background: var(--card);
+      }
+      .rule b { display: block; font-size: 1.35rem; font-weight: 900; line-height: 1.1; }
+      .rule span { font-size: 0.82rem; color: var(--ink-soft); font-weight: 600; }
+      .rule.r1 b { color: var(--coral); } .rule.r2 b { color: var(--amber); } .rule.r3 b { color: var(--teal); }
+      .field label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
+      .field input {
+        width: 100%; min-height: 52px; padding: 10px 14px; border: 2.5px solid var(--line);
+        border-radius: 12px; background: var(--card); color: var(--ink); font-size: 1rem;
+      }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 54px; padding: 12px 26px; border: 2.5px solid var(--line); border-radius: 14px;
+        font-weight: 800; font-size: 1.05rem; background: var(--card); color: var(--ink);
+        box-shadow: var(--shadow-sm); transition: transform 0.08s ease, box-shadow 0.08s ease;
+        text-decoration: none;
+      }
+      .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 rgba(0,0,0,0); }
+      .btn-primary { background: var(--coral); color: #fff; width: 100%; margin-top: 18px; font-size: 1.15rem; }
+      .btn-teal { background: var(--teal); color: #fff; }
+      .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+      .btn-row .btn { flex: 1 1 200px; }
+      .topics { margin: 18px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+      .topics li {
+        font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.82rem; font-weight: 700;
+        border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px; background: var(--card);
+      }
+
+      /* ---------- HUD ---------- */
+      .hud { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .hud .pill {
+        display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 14px;
+        border: 2px solid var(--line); border-radius: 999px; font-weight: 800; font-size: 0.95rem;
+        background: var(--card);
+      }
+      .hud .pill.score { background: var(--chip); }
+      .hud .pill[hidden] { display: none; }
+      .hud .pill.streak { color: var(--coral); }
+      .hud .pill.streak svg { width: 16px; height: 16px; fill: var(--coral); }
+      .hud .spacer { flex: 1; }
+      .icon-btn {
+        width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+        border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink);
+      }
+      .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+      .segments { display: flex; gap: 5px; margin-top: 14px; }
+      .segments i { flex: 1; height: 12px; border: 2px solid var(--line); border-radius: 6px; background: var(--card); }
+      .segments i.now { background: var(--amber); }
+      .segments i.ok { background: var(--teal); }
+      .segments i.bad { background: var(--red); }
+      .timerbar { height: 14px; border: 2px solid var(--line); border-radius: 8px; margin-top: 12px; overflow: hidden; background: var(--card); }
+      .timerbar i { display: block; height: 100%; width: 100%; background: var(--teal); transition: width 0.1s linear; }
+      .timerbar.low i { background: var(--red); }
+      .timer-meta { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); margin-top: 6px; }
+
+      /* ---------- Question ---------- */
+      .q-text { font-size: clamp(1.12rem, 3.4vw, 1.35rem); font-weight: 700; line-height: 1.45; margin: 18px 0 4px; }
+      .q-text code, .opt code, .review code {
+        font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.88em; font-weight: 700;
+        background: var(--chip); border: 1.5px solid var(--line); border-radius: 6px; padding: 0 6px;
+        white-space: nowrap;
+      }
+      pre.code {
+        margin: 14px 0 4px; background: var(--code-bg); color: var(--code-ink); border: 2.5px solid var(--line);
+        border-radius: 12px; padding: 14px 16px; overflow: hidden;
+        font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.92rem; line-height: 1.6;
+        white-space: pre-wrap; word-break: break-word;
+      }
+      .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+      .opt {
+        display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+        min-height: 62px; padding: 12px 14px; border: 2.5px solid var(--line); border-radius: 14px;
+        background: var(--card); color: var(--ink); font-weight: 600; font-size: 1rem; line-height: 1.4;
+        box-shadow: var(--shadow-sm); transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      }
+      .opt:not(:disabled):active { transform: translate(3px, 3px); box-shadow: 0 0 0 rgba(0,0,0,0); }
+      .opt:disabled { cursor: default; opacity: 1; }
+      .opt .mark {
+        flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+        border: 2px solid var(--line); border-radius: 10px; font-weight: 900; color: #fff; font-size: 0.95rem;
+      }
+      .opt .mark.m0 { background: var(--coral); } .opt .mark.m1 { background: var(--amber); }
+      .opt .mark.m2 { background: var(--teal); } .opt .mark.m3 { background: var(--sky); }
+      .opt.correct { background: var(--green-bg); border-color: var(--green); }
+      .opt.wrong { background: var(--red-bg); border-color: var(--red); animation: shake 0.3s ease; }
+      .opt.dim { opacity: 0.55; }
+      @keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+      .feedback { display: none; margin-top: 18px; border: 2.5px solid var(--line); border-radius: 14px; padding: 16px; }
+      .feedback.show { display: block; animation: pop 0.25s ease both; }
+      .feedback.good { background: var(--green-bg); }
+      .feedback.bad { background: var(--red-bg); }
+      .feedback .verdict { font-weight: 900; font-size: 1.1rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .feedback .pts { color: var(--coral); }
+      .feedback p { margin: 8px 0 0; }
+      .feedback .next { margin-top: 14px; width: 100%; }
+
+      /* ---------- Result ---------- */
+      .result-head { text-align: center; }
+      .result-head .big { font-size: clamp(3rem, 12vw, 4.6rem); font-weight: 900; line-height: 1; color: var(--coral); }
+      .result-head .unit { font-weight: 800; color: var(--ink-soft); }
+      .rank {
+        display: inline-block; margin-top: 12px; font-weight: 900; font-size: 1.15rem;
+        background: var(--chip); border: 2.5px solid var(--line); border-radius: 999px; padding: 8px 20px;
+      }
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+      .review { margin-top: 26px; }
+      .review h2 { font-size: 1.15rem; font-weight: 900; margin: 0 0 12px; }
+      .review-item { border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--card); }
+      .review-item .rq { font-weight: 700; margin: 0 0 8px; }
+      .review-item .ra { margin: 3px 0; font-size: 0.95rem; }
+      .review-item .ra b { font-weight: 800; }
+      .review-item .yours-wrong { color: var(--red); }
+      .review-item .right { color: var(--green); }
+      .review-item .ex { margin: 8px 0 0; color: var(--ink-soft); font-size: 0.92rem; }
+      .tag { display: inline-block; font-size: 0.75rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; border: 2px solid var(--line); vertical-align: middle; }
+      .tag.ok { background: var(--green-bg); } .tag.bad { background: var(--red-bg); }
+      .foot { text-align: center; color: var(--ink-soft); font-size: 0.85rem; margin-top: 28px; }
+
+      .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+      .confetti i { position: absolute; top: -16px; width: 10px; height: 16px; border-radius: 2px; animation: fall linear forwards; }
+      @keyframes fall { to { transform: translateY(105vh) rotate(560deg); } }
+
+      @media (max-width: 620px) {
+        .opts { grid-template-columns: 1fr; }
+        .rules { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .rule b { font-size: 1.1rem; }
+        .card { padding: 18px 16px; }
+        .stats { gap: 8px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active, .feedback.show { animation: none; }
+        .opt.wrong { animation: none; }
+        .confetti { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <span class="kicker">Tin học 12 · Kết nối tri thức</span>
+        <h1>Thử thách <span class="hl">Tạo biểu mẫu</span></h1>
+        <p>Trò chơi trắc nghiệm ôn tập <strong>Bài 12 — Tạo biểu mẫu</strong>: thẻ <strong>&lt;form&gt;</strong>, các phần tử điều khiển và cách dữ liệu được gửi đi.</p>
+      </header>
+
+      <!-- ======= START ======= -->
+      <section class="card screen active" id="screen-start" aria-label="Màn hình bắt đầu">
+        <div class="rules">
+          <div class="rule r1"><b>12</b><span>câu hỏi</span></div>
+          <div class="rule r2"><b>20 giây</b><span>mỗi câu</span></div>
+          <div class="rule r3"><b>Combo</b><span>đúng liên tiếp +30đ</span></div>
+        </div>
+        <div class="field">
+          <label for="player-name">Tên người chơi <span style="color: var(--ink-soft); font-weight: 500;">(không bắt buộc)</span></label>
+          <input id="player-name" type="text" maxlength="40" placeholder="Ví dụ: Minh Anh — Lớp 12A1" autocomplete="off" />
+        </div>
+        <button class="btn btn-primary" id="btn-start" type="button">Bắt đầu chơi</button>
+        <ul class="topics" aria-label="Nội dung ôn tập">
+          <li>&lt;form&gt;</li><li>action · method</li><li>&lt;input&gt;</li><li>radio · checkbox</li>
+          <li>&lt;label&gt;</li><li>&lt;select&gt;</li><li>&lt;textarea&gt;</li><li>submit</li>
+        </ul>
+      </section>
+
+      <!-- ======= GAME ======= -->
+      <section class="card screen" id="screen-game" aria-label="Màn hình chơi">
+        <div class="hud">
+          <span class="pill" id="hud-q">Câu 1/12</span>
+          <span class="pill score" id="hud-score">Điểm: 0</span>
+          <span class="pill streak" id="hud-streak" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1-.5-1.8-1-2.5 2.8 1.2 4.5 3.6 4.5 6.5a6.5 6.5 0 1 1-13 0C5.5 9 10 6.5 12 2z"/></svg>
+            <span id="hud-streak-n">Chuỗi 0</span>
+          </span>
+          <span class="spacer"></span>
+          <button class="icon-btn" id="btn-sound" type="button" aria-label="Bật hoặc tắt âm thanh">
+            <svg id="ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+            <svg id="ico-sound-off" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3l2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
+          </button>
+        </div>
+        <div class="segments" id="segments" aria-hidden="true"></div>
+        <div class="timerbar" id="timerbar"><i id="timerfill"></i></div>
+        <div class="timer-meta"><span id="timer-text">Còn 20 giây</span><span>Đúng: 100đ + thưởng thời gian</span></div>
+
+        <h2 class="q-text" id="q-text"></h2>
+        <pre class="code" id="q-code" hidden></pre>
+        <div class="opts" id="opts" role="group" aria-label="Các phương án trả lời"></div>
+
+        <div class="feedback" id="feedback" aria-live="polite">
+          <div class="verdict"><span id="verdict-text"></span><span class="pts" id="verdict-pts"></span></div>
+          <p id="feedback-text"></p>
+          <button class="btn btn-teal next" id="btn-next" type="button">Câu tiếp theo</button>
+        </div>
+      </section>
+
+      <!-- ======= RESULT ======= -->
+      <section class="card screen" id="screen-result" aria-label="Màn hình kết quả">
+        <div class="result-head">
+          <div class="unit" id="result-name">Kết quả của bạn</div>
+          <div class="big" id="result-score">0</div>
+          <div class="unit">điểm</div>
+          <div><span class="rank" id="result-rank"></span></div>
+        </div>
+        <div class="stats">
+          <div class="rule r3"><b id="stat-correct">0/12</b><span>câu đúng</span></div>
+          <div class="rule r2"><b id="stat-streak">0</b><span>chuỗi đúng dài nhất</span></div>
+          <div class="rule r1"><b id="stat-time">0s</b><span>tổng thời gian</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-again" type="button" style="margin-top:0">Chơi lại</button>
+        </div>
+        <div class="review">
+          <h2>Xem lại từng câu</h2>
+          <div id="review-list"></div>
+        </div>
+      </section>
+
+      <p class="foot">Trò chơi ôn tập Bài 12 — Tạo biểu mẫu · Môn Tin học 12 (Kết nối tri thức)</p>
+    </div>
+
+    <script>
+      "use strict";
+
+      var TIME_PER_Q = 20;
+
+      var QUESTIONS = [
+        {
+          q: "Thẻ HTML nào được dùng để tạo một biểu mẫu (form) trên trang web?",
+          options: ["<form>", "<table>", "<input>", "<div>"],
+          answer: 0,
+          explain: "Toàn bộ các phần tử điều khiển của biểu mẫu (ô nhập, nút chọn, nút bấm…) được đặt bên trong cặp thẻ <form> … </form>."
+        },
+        {
+          q: "Trong thẻ <form>, thuộc tính action cho biết điều gì?",
+          options: [
+            "Màu nền của biểu mẫu",
+            "Địa chỉ trang/chương trình sẽ nhận và xử lí dữ liệu khi biểu mẫu được gửi",
+            "Kiểu chữ dùng trong biểu mẫu",
+            "Số cột của biểu mẫu"
+          ],
+          answer: 1,
+          explain: "Thuộc tính action chỉ định địa chỉ (URL) nơi dữ liệu được gửi tới để xử lí; thuộc tính method quy định cách gửi dữ liệu (get hoặc post)."
+        },
+        {
+          q: "Muốn tạo ô nhập mật khẩu mà các kí tự gõ vào bị che đi, cần đặt thuộc tính type là gì?",
+          code: "<input type=\"???\" name=\"matkhau\">",
+          options: ["text", "hidden", "password", "secret"],
+          answer: 2,
+          explain: "type=\"password\" hiển thị kí tự nhập vào dưới dạng dấu chấm hoặc dấu sao. Lưu ý: type=\"hidden\" là phần tử ẩn hoàn toàn, còn \"secret\" không tồn tại trong HTML."
+        },
+        {
+          q: "Vì sao với đoạn mã sau, người dùng chỉ chọn được MỘT trong hai ô giới tính?",
+          code: "<input type=\"radio\" name=\"gioitinh\" value=\"nam\"> Nam\n<input type=\"radio\" name=\"gioitinh\" value=\"nu\"> Nữ",
+          options: [
+            "Vì hai ô có cùng thuộc tính name",
+            "Vì hai ô có cùng thuộc tính type",
+            "Vì hai ô có value khác nhau",
+            "Vì hai ô được đặt cạnh nhau"
+          ],
+          answer: 0,
+          explain: "Các nút radio có cùng giá trị thuộc tính name tạo thành một nhóm, và trong một nhóm chỉ chọn được một nút. Muốn chúng thuộc cùng nhóm thì name phải giống nhau."
+        },
+        {
+          q: "Người dùng cần chọn NHIỀU sở thích cùng lúc (đá bóng, âm nhạc, đọc sách…). Nên dùng loại phần tử nào?",
+          options: ["radio", "submit", "text", "checkbox"],
+          answer: 3,
+          explain: "Hộp kiểm checkbox cho phép chọn nhiều mục đồng thời. Nút radio chỉ cho chọn một mục trong nhóm."
+        },
+        {
+          q: "Cặp thẻ nào tạo danh sách lựa chọn dạng thả xuống (dropdown)?",
+          options: ["<list> và <item>", "<select> và <option>", "<input> và <option>", "<ul> và <li>"],
+          answer: 1,
+          explain: "Thẻ <select> tạo khung danh sách thả xuống, mỗi mục lựa chọn bên trong là một thẻ <option>."
+        },
+        {
+          q: "Với đoạn mã sau, khi người dùng nhấn vào dòng chữ “Địa chỉ email:” thì điều gì xảy ra?",
+          code: "<label for=\"email\">Địa chỉ email:</label>\n<input type=\"email\" id=\"email\" name=\"email\">",
+          options: [
+            "Biểu mẫu được gửi đi ngay",
+            "Nội dung ô nhập bị xóa",
+            "Con trỏ được đặt vào ô nhập email",
+            "Không có gì xảy ra"
+          ],
+          answer: 2,
+          explain: "Thuộc tính for của thẻ <label> trỏ tới id của phần tử điều khiển, nên nhấn vào nhãn cũng giống như nhấn trực tiếp vào ô nhập email — con trỏ sẽ được đưa vào ô đó."
+        },
+        {
+          q: "Để tạo vùng cho người dùng nhập phần “Ghi chú” gồm nhiều dòng văn bản, dùng thẻ nào?",
+          options: ["<input type=\"text\">", "<textarea>", "<input type=\"paragraph\">", "<text>"],
+          answer: 1,
+          explain: "Thẻ <textarea> tạo vùng nhập văn bản nhiều dòng (có thể quy định số dòng rows và số cột cols). Ô <input type=\"text\"> chỉ nhập được một dòng."
+        },
+        {
+          q: "Nút bấm nào khi được nhấn sẽ GỬI dữ liệu của biểu mẫu tới địa chỉ trong thuộc tính action?",
+          options: ["<input type=\"reset\">", "<input type=\"button\">", "<input type=\"checkbox\">", "<input type=\"submit\">"],
+          answer: 3,
+          explain: "type=\"submit\" là nút gửi biểu mẫu. type=\"reset\" khôi phục các giá trị ban đầu của biểu mẫu, còn type=\"button\" là nút bấm thông thường, thường dùng kèm JavaScript."
+        },
+        {
+          q: "Thuộc tính placeholder trong thẻ <input> có tác dụng gì?",
+          options: [
+            "Đặt giá trị mặc định sẽ được gửi đi",
+            "Bắt buộc người dùng phải nhập dữ liệu",
+            "Hiển thị dòng chữ gợi ý mờ trong ô, biến mất khi người dùng bắt đầu nhập",
+            "Đặt tên cho ô nhập"
+          ],
+          answer: 2,
+          explain: "placeholder chỉ là chữ gợi ý hiển thị tạm trong ô trống, không phải giá trị thật. Giá trị mặc định dùng thuộc tính value; bắt buộc nhập dùng thuộc tính required."
+        },
+        {
+          q: "Khi biểu mẫu được gửi đi, dữ liệu của mỗi ô nhập được nhận biết nhờ thuộc tính nào của ô đó?",
+          code: "<input type=\"text\" name=\"hoten\" id=\"ht\" class=\"onhap\">",
+          options: ["id", "class", "name", "type"],
+          answer: 2,
+          explain: "Dữ liệu được gửi kèm theo tên trong thuộc tính name (ví dụ: hoten=Nguyen Van A). Thuộc tính id chủ yếu phục vụ gắn nhãn <label>, định dạng CSS và JavaScript."
+        },
+        {
+          q: "Điểm khác biệt dễ thấy nhất giữa method=\"get\" và method=\"post\" khi gửi biểu mẫu là gì?",
+          options: [
+            "GET hiển thị dữ liệu trên thanh địa chỉ (gắn vào cuối URL), POST thì không",
+            "GET gửi được nhiều dữ liệu hơn POST",
+            "POST không cần máy chủ xử lí",
+            "GET chỉ dùng được cho ô nhập mật khẩu"
+          ],
+          answer: 0,
+          explain: "Với GET, dữ liệu được gắn vào cuối URL nên nhìn thấy được trên thanh địa chỉ và bị giới hạn về độ dài. Với POST, dữ liệu được gửi trong thân của yêu cầu nên không hiển thị trên URL."
+        }
+      ];
+
+      /* ---------- State ---------- */
+      var S = null;
+      var audioCtx = null;
+      var soundOn = true;
+
+      function $(id) { return document.getElementById(id); }
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function showScreen(id) {
+        var screens = document.querySelectorAll(".screen");
+        for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+        $(id).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* ---------- Sound (WebAudio, no assets) ---------- */
+      function beep(freq, dur, delay, type) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var t = audioCtx.currentTime + (delay || 0);
+          var o = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          o.type = type || "sine";
+          o.frequency.value = freq;
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t); o.stop(t + dur);
+        } catch (e) { /* sound is optional */ }
+      }
+      function sndCorrect() { beep(660, 0.12, 0); beep(880, 0.18, 0.1); }
+      function sndWrong() { beep(180, 0.25, 0, "square"); }
+      function sndFinish() { beep(523, 0.14, 0); beep(659, 0.14, 0.13); beep(784, 0.22, 0.26); }
+
+      /* ---------- Game flow ---------- */
+      function startGame() {
+        var qs = shuffle(QUESTIONS).map(function (q) {
+          var order = shuffle(q.options.map(function (_, i) { return i; }));
+          return {
+            q: q.q,
+            code: q.code || null,
+            explain: q.explain,
+            options: order.map(function (i) { return q.options[i]; }),
+            answer: order.indexOf(q.answer)
+          };
+        });
+        S = {
+          qs: qs, idx: 0, score: 0, streak: 0, bestStreak: 0,
+          correct: 0, locked: false, timeLeft: TIME_PER_Q,
+          timer: null, startedAt: Date.now(),
+          records: []
+        };
+        buildSegments();
+        showScreen("screen-game");
+        renderQuestion();
+      }
+
+      function buildSegments() {
+        var seg = $("segments");
+        seg.innerHTML = "";
+        S.qs.forEach(function () {
+          var i = document.createElement("i");
+          seg.appendChild(i);
+        });
+      }
+
+      function renderQuestion() {
+        var item = S.qs[S.idx];
+        S.locked = false;
+        S.timeLeft = TIME_PER_Q;
+
+        $("hud-q").textContent = "Câu " + (S.idx + 1) + "/" + S.qs.length;
+        $("hud-score").textContent = "Điểm: " + S.score;
+        updateStreak();
+
+        var segs = $("segments").children;
+        for (var i = 0; i < segs.length; i++) {
+          if (i === S.idx) segs[i].className = "now";
+          else if (!segs[i].className) segs[i].className = "";
+        }
+
+        $("q-text").innerHTML = escapeThenCode(item.q);
+        var codeEl = $("q-code");
+        if (item.code) { codeEl.textContent = item.code; codeEl.hidden = false; }
+        else { codeEl.hidden = true; codeEl.textContent = ""; }
+
+        var box = $("opts");
+        box.innerHTML = "";
+        item.options.forEach(function (opt, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          var mark = document.createElement("span");
+          mark.className = "mark m" + i;
+          mark.textContent = "ABCD"[i];
+          var txt = document.createElement("span");
+          txt.innerHTML = escapeThenCode(opt);
+          b.appendChild(mark);
+          b.appendChild(txt);
+          b.addEventListener("click", function () { pick(i); });
+          box.appendChild(b);
+        });
+
+        $("feedback").className = "feedback";
+        startTimer();
+        updateTimerUI();
+      }
+
+      /* Escape raw text, then allow <...> tag names to render as styled code chips */
+      function escapeThenCode(s) {
+        var esc = s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return esc.replace(/&lt;([a-zA-Z][^&]*?)&gt;/g, "<code>&lt;$1&gt;</code>");
+      }
+
+      function startTimer() {
+        stopTimer();
+        S.timer = setInterval(function () {
+          if (S.locked) return;
+          S.timeLeft = Math.max(0, S.timeLeft - 0.1);
+          updateTimerUI();
+          if (S.timeLeft <= 0) onTimeout();
+        }, 100);
+      }
+      function stopTimer() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
+
+      function updateTimerUI() {
+        var pct = (S.timeLeft / TIME_PER_Q) * 100;
+        $("timerfill").style.width = pct + "%";
+        $("timerbar").classList.toggle("low", S.timeLeft <= 5);
+        $("timer-text").textContent = "Còn " + Math.ceil(S.timeLeft) + " giây";
+      }
+
+      function updateStreak() {
+        var pill = $("hud-streak");
+        if (S.streak >= 2) {
+          pill.hidden = false;
+          $("hud-streak-n").textContent = "Chuỗi " + S.streak;
+        } else {
+          pill.hidden = true;
+        }
+      }
+
+      function lockOptions(chosen) {
+        var item = S.qs[S.idx];
+        var btns = $("opts").children;
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].disabled = true;
+          if (i === item.answer) btns[i].classList.add("correct");
+          else if (i === chosen) btns[i].classList.add("wrong");
+          else btns[i].classList.add("dim");
+        }
+        $("segments").children[S.idx].className = (chosen === item.answer) ? "ok" : "bad";
+      }
+
+      function pick(i) {
+        if (!S || S.locked) return;
+        S.locked = true;
+        stopTimer();
+        var item = S.qs[S.idx];
+        var ok = i === item.answer;
+        var pts = 0;
+        if (ok) {
+          S.streak++;
+          S.bestStreak = Math.max(S.bestStreak, S.streak);
+          S.correct++;
+          pts = 100 + Math.round((S.timeLeft / TIME_PER_Q) * 50) + (S.streak >= 3 ? 30 : 0);
+          S.score += pts;
+          sndCorrect();
+        } else {
+          S.streak = 0;
+          sndWrong();
+        }
+        S.records.push({ q: item, chosen: i, ok: ok });
+        lockOptions(i);
+        $("hud-score").textContent = "Điểm: " + S.score;
+        updateStreak();
+        showFeedback(ok, pts, false);
+      }
+
+      function onTimeout() {
+        if (!S || S.locked) return;
+        S.locked = true;
+        stopTimer();
+        var item = S.qs[S.idx];
+        S.streak = 0;
+        S.records.push({ q: item, chosen: -1, ok: false });
+        lockOptions(-1);
+        updateStreak();
+        sndWrong();
+        showFeedback(false, 0, true);
+      }
+
+      function showFeedback(ok, pts, timedOut) {
+        var item = S.qs[S.idx];
+        var fb = $("feedback");
+        fb.className = "feedback show " + (ok ? "good" : "bad");
+        $("verdict-text").textContent = timedOut ? "Hết giờ!" : (ok ? "Chính xác!" : "Chưa đúng rồi");
+        $("verdict-pts").textContent = ok ? ("+" + pts + " điểm") : "";
+        $("feedback-text").innerHTML =
+          (ok ? "" : ("Đáp án đúng: <strong>" + escapeThenCode(item.options[item.answer]) + "</strong>. ")) +
+          escapeThenCode(item.explain);
+        $("btn-next").textContent = (S.idx === S.qs.length - 1) ? "Xem kết quả" : "Câu tiếp theo";
+      }
+
+      function next() {
+        if (S.idx < S.qs.length - 1) {
+          S.idx++;
+          renderQuestion();
+        } else {
+          finish();
+        }
+      }
+
+      function finish() {
+        stopTimer();
+        var totalSec = Math.round((Date.now() - S.startedAt) / 1000);
+        var name = $("player-name").value.trim();
+        $("result-name").textContent = name ? ("Kết quả của " + name) : "Kết quả của bạn";
+        $("result-score").textContent = S.score;
+        $("stat-correct").textContent = S.correct + "/" + S.qs.length;
+        $("stat-streak").textContent = S.bestStreak;
+        $("stat-time").textContent = totalSec + "s";
+
+        var pct = S.correct / S.qs.length;
+        var rank;
+        if (pct >= 0.9) rank = "Bậc thầy biểu mẫu";
+        else if (pct >= 0.7) rank = "Chuyên gia biểu mẫu";
+        else if (pct >= 0.5) rank = "Người dùng biểu mẫu thành thạo";
+        else rank = "Cần ôn lại Bài 12 nhé!";
+        $("result-rank").textContent = rank;
+
+        var list = $("review-list");
+        list.innerHTML = "";
+        S.records.forEach(function (r, i) {
+          var div = document.createElement("div");
+          div.className = "review-item";
+          var chosenTxt = r.chosen >= 0 ? r.q.options[r.chosen] : "(hết giờ — chưa trả lời)";
+          div.innerHTML =
+            "<p class=\"rq\">Câu " + (i + 1) + ". " + escapeThenCode(r.q.q) + " " +
+            (r.ok ? "<span class=\"tag ok\">Đúng</span>" : "<span class=\"tag bad\">Sai</span>") + "</p>" +
+            "<p class=\"ra\">Bạn chọn: <b class=\"" + (r.ok ? "right" : "yours-wrong") + "\">" + escapeThenCode(chosenTxt) + "</b></p>" +
+            (r.ok ? "" : "<p class=\"ra\">Đáp án đúng: <b class=\"right\">" + escapeThenCode(r.q.options[r.q.answer]) + "</b></p>") +
+            "<p class=\"ex\">" + escapeThenCode(r.q.explain) + "</p>";
+          list.appendChild(div);
+        });
+
+        showScreen("screen-result");
+        sndFinish();
+        if (pct >= 0.7) launchConfetti();
+      }
+
+      function launchConfetti() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var colors = ["#ff5d3b", "#f2a007", "#159a6c", "#2f7fc4"];
+        var box = document.createElement("div");
+        box.className = "confetti";
+        for (var i = 0; i < 40; i++) {
+          var p = document.createElement("i");
+          p.style.left = Math.random() * 100 + "vw";
+          p.style.background = colors[i % colors.length];
+          p.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+          p.style.animationDelay = (Math.random() * 0.5) + "s";
+          p.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+          box.appendChild(p);
+        }
+        document.body.appendChild(box);
+        setTimeout(function () { box.remove(); }, 4200);
+      }
+
+      /* ---------- Wiring ---------- */
+      $("btn-start").addEventListener("click", startGame);
+      $("player-name").addEventListener("keydown", function (e) { if (e.key === "Enter") startGame(); });
+      $("btn-next").addEventListener("click", next);
+      $("btn-again").addEventListener("click", startGame);
+      $("btn-sound").addEventListener("click", function () {
+        soundOn = !soundOn;
+        $("ico-sound-on").style.display = soundOn ? "" : "none";
+        $("ico-sound-off").style.display = soundOn ? "none" : "";
+        if (soundOn) beep(660, 0.1, 0);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!S || S.locked || !$("screen-game").classList.contains("active")) return;
+        var n = parseInt(e.key, 10);
+        if (n >= 1 && n <= 4) pick(n - 1);
+      });
+    </script>
+  </body>
+</html>
